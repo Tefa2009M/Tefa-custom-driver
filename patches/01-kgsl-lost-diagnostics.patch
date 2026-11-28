@@ -1,1 +1,24 @@
-
+diff --git a/src/freedreno/vulkan/tu_knl_kgsl.cc b/src/freedreno/vulkan/tu_knl_kgsl.cc
+index 270a069..4b5b8f0 100644
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -1699,6 +1699,10 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+       profiling_submitted = profiling_buffer && (ret == 0 || error == EPROTO);
+       if (ret) {
+          kgsl_syncobj_destroy(&wait_sync);
++         mesa_loge("tu/kgsl: IOCTL_KGSL_GPU_COMMAND failed: errno=%d (%s), "
++                   "numcmds=%u, numsyncs=%u, context=%u",
++                   error, strerror(error), req.numcmds, req.numsyncs,
++                   req.context_id);
+          result = vk_device_set_lost(&queue->device->vk, "submit failed: %s\n", strerror(error));
+          goto fail_submit;
+       }
+@@ -1949,6 +1953,8 @@ kgsl_device_check_status(struct tu_device *device)
+ 
+          if (value != KGSL_CTX_STAT_NO_ERROR &&
+             value != KGSL_CTX_STAT_INNOCENT_CONTEXT_RESET_EXT) {
++            mesa_loge("tu/kgsl: GPU reset status %u on queue context %u",
++                      value, device->queues[i][q].msm_queue_id);
+             return vk_device_set_lost(&device->vk, "GPU faulted or hung");
+          }
+       }
