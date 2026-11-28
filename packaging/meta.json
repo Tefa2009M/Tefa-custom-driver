@@ -1,1 +1,11 @@
-
+{
+  "schemaVersion": 1,
+  "name": "Turnip Adreno 722",
+  "description": "Mesa Turnip (Freedreno Vulkan) build for Adreno 722, KGSL, Android. Source: github.com/Tefa2009M/Tefa-custom-driver",
+  "author": "Tefa2009M",
+  "packageVersion": "1",
+  "vendor": "Mesa",
+  "driverVersion": "Mesa Turnip",
+  "minApi": 28,
+  "libraryName": "vulkan.adreno.so"
+}
