@@ -1,0 +1,18 @@
+diff --git a/src/vulkan/runtime/vk_android.c b/src/vulkan/runtime/vk_android.c
+index 32ff550..76687ed 100644
+--- a/src/vulkan/runtime/vk_android.c
++++ b/src/vulkan/runtime/vk_android.c
+@@ -179,6 +179,13 @@ vk_gralloc_to_drm_explicit_layout(
+       VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT;
+    out->pPlaneLayouts = out_layouts;
+ 
++   mesa_loge("gralloc-diag: modifier=0x%llx fourcc=0x%x planes=%u "
++             "stride0=%u offset0=%u layers=%u alloc_size=%llu",
++             (unsigned long long)info.modifier, (unsigned)info.drm_fourcc,
++             (unsigned)info.num_planes, (unsigned)info.strides[0],
++             (unsigned)info.offsets[0], (unsigned)info.layer_count,
++             (unsigned long long)info.alloc_size);
++
+    out->drmFormatModifier = info.modifier;
+    out->drmFormatModifierPlaneCount = info.num_planes;
+    for (size_t i = 0; i < info.num_planes; i++) {
