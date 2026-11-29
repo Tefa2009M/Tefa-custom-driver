@@ -7,5 +7,5 @@
   "vendor": "Mesa",
   "driverVersion": "Mesa Turnip",
   "minApi": 28,
-  "libraryName": "vulkan.adreno.so"
+  "libraryName": "libvulkan_freedreno.so"
 }
