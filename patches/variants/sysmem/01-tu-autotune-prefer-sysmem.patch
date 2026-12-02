@@ -1,0 +1,17 @@
+Subject: [PATCH] tu/autotune: prefer sysmem by default (Adreno 722, 1 MiB GMEM)
+
+Same change as patch 36 of sherft2607/turnip-adreno722-duo. Variant for A/B testing only.
+---
+diff --git a/src/freedreno/vulkan/tu_autotune.cc b/src/freedreno/vulkan/tu_autotune.cc
+index fd0b21f..30be708 100644
+--- a/src/freedreno/vulkan/tu_autotune.cc
++++ b/src/freedreno/vulkan/tu_autotune.cc
+@@ -100,7 +100,7 @@ enum class tu_autotune::algorithm : uint8_t {
+    PREFER_SYSMEM = 3, /* Always use SYSMEM unless we have strong evidence that GMEM is better. */
+    PREFER_GMEM = 4,   /* Always use GMEM unless we have strong evidence that SYSMEM is better. */
+ 
+-   DEFAULT = BANDWIDTH, /* Default algorithm, used if no other is specified. */
++   DEFAULT = PREFER_SYSMEM, /* Default algorithm for Adreno 722 1 MiB GMEM. */
+ };
+ 
+ /* Modifier flags, these modify the behavior of the autotuner in a user-defined way. */
