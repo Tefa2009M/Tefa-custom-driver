@@ -1,0 +1,47 @@
+diff --git a/src/vulkan/runtime/vk_device.c b/src/vulkan/runtime/vk_device.c
+index 06db310..ac70fc0 100644
+--- a/src/vulkan/runtime/vk_device.c
++++ b/src/vulkan/runtime/vk_device.c
+@@ -36,6 +36,7 @@
+ #include "vk_util.h"
+ #include "util/compiler.h"
+ #include "util/detect_os.h"
++#include "util/log.h"
+ #include "util/u_debug.h"
+ #include "util/hash_table.h"
+ #include "util/perf/cpu_trace.h"
+@@ -441,6 +442,13 @@ _vk_device_set_lost(struct vk_device *device,
+    __vk_errorv(device, VK_ERROR_DEVICE_LOST, file, line, msg, ap);
+    va_end(ap);
+ 
++   char lost_msg[256];
++   va_list ap_diag;
++   va_start(ap_diag, msg);
++   vsnprintf(lost_msg, sizeof(lost_msg), msg, ap_diag);
++   va_end(ap_diag);
++   mesa_loge("device-lost-diag: %s:%d: %s", file, line, lost_msg);
++
+    vk_logd(VK_LOG_OBJS(device), "Timeline mode is %s.",
+            timeline_mode_str(device));
+ 
+diff --git a/src/vulkan/runtime/vk_queue.c b/src/vulkan/runtime/vk_queue.c
+index b146acb..71dd2e7 100644
+--- a/src/vulkan/runtime/vk_queue.c
++++ b/src/vulkan/runtime/vk_queue.c
+@@ -26,6 +26,7 @@
+ #include "util/perf/cpu_trace.h"
+ #include "util/u_debug.h"
+ #include "util/u_thread.h"
++#include "util/log.h"
+ #include <inttypes.h>
+ 
+ #include "vk_alloc.h"
+@@ -132,6 +133,8 @@ _vk_queue_set_lost(struct vk_queue *queue,
+    vsnprintf(queue->_lost.error_msg, sizeof(queue->_lost.error_msg), msg, ap);
+    va_end(ap);
+ 
++   mesa_loge("queue-lost-diag: %s:%d: %s", file, line, queue->_lost.error_msg);
++
+    p_atomic_inc(&queue->base.device->_lost.lost);
+ 
+    if (debug_get_bool_option("MESA_VK_ABORT_ON_DEVICE_LOSS", false)) {
