@@ -23,12 +23,28 @@ env:
 
 jobs:
   build:
+    name: build (${{ matrix.variant }})
     if: github.repository == 'Tefa2009M/Tefa-custom-driver'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: base
+            patch_variant: ""
+            driver_name: "Tefa2009M driver"
+            zip_base: "Tefa2009M-driver"
+          - variant: sysmem
+            patch_variant: "variants/sysmem"
+            driver_name: "Tefa2009M driver SYSMEM"
+            zip_base: "Tefa2009M-driver-SYSMEM"
     env:
       MESA_REF: ${{ github.event.inputs.mesa_ref || '34c83ff13b3b1d914280c8902d170b60f1e3b161' }}
       API_LEVEL: ${{ github.event.inputs.api_level || '34' }}
+      PATCH_VARIANT: ${{ matrix.patch_variant }}
+      DRIVER_NAME: ${{ matrix.driver_name }}
+      ZIP_BASE: ${{ matrix.zip_base }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -57,7 +73,7 @@ jobs:
           echo "MESA_SHA=$(git -C mesa rev-parse --short=11 HEAD)" >> "$GITHUB_ENV"
 
       - name: Apply patches
-        run: bash scripts/apply-patches.sh "$GITHUB_WORKSPACE/mesa" "$GITHUB_WORKSPACE/patches"
+        run: bash scripts/apply-patches.sh "$GITHUB_WORKSPACE/mesa" "$GITHUB_WORKSPACE/patches" "$PATCH_VARIANT"
 
       - name: Build
         env:
@@ -68,7 +84,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: build-logs-${{ env.MESA_SHA }}
+          name: build-logs-${{ matrix.variant }}-${{ env.MESA_SHA }}
           path: |
             mesa/meson-setup.log
             mesa/build-android/meson-logs/meson-log.txt
@@ -77,12 +93,12 @@ jobs:
       - name: Package
         env:
           NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
-        run: bash scripts/package.sh "$GITHUB_WORKSPACE/mesa" "$GITHUB_WORKSPACE/packaging/meta.json" "$GITHUB_WORKSPACE/out" "$MESA_SHA" "$NDK_ROOT"
+        run: bash scripts/package.sh "$GITHUB_WORKSPACE/mesa" "$GITHUB_WORKSPACE/packaging/meta.json" "$GITHUB_WORKSPACE/out" "$MESA_SHA" "$NDK_ROOT" "$DRIVER_NAME" "$ZIP_BASE"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:
-          name: turnip-a722-${{ env.MESA_SHA }}
+          name: ${{ matrix.zip_base }}-${{ env.MESA_SHA }}
           path: out/*.zip
           if-no-files-found: error
 
