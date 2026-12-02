@@ -6,6 +6,8 @@ META_SRC="$2"
 OUT_DIR="$3"
 SHA="$4"
 NDK_ROOT="${5:?NDK_ROOT (5th argument) is required}"
+DRIVER_NAME="${6:-}"
+ZIP_BASE="${7:-turnip-a722}"
 REPO_SLUG="Tefa2009M/Tefa-custom-driver"
 
 NDK_BIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
@@ -44,10 +46,16 @@ if [ -n "$BAD" ]; then
 fi
 
 MESA_VER="$(cat "$MESA_DIR/VERSION")"
-jq --arg v "$MESA_VER-$SHA" --arg l "$LIBNAME" '.driverVersion = $v | .libraryName = $l' "$META_SRC" > "$STAGE/meta.json"
+JQ_FILTER='.driverVersion = $v | .libraryName = $l'
+JQ_ARGS=(--arg v "Mesa $MESA_VER ($SHA)" --arg l "$LIBNAME")
+if [ -n "$DRIVER_NAME" ]; then
+  JQ_FILTER="$JQ_FILTER"' | .name = $n'
+  JQ_ARGS+=(--arg n "$DRIVER_NAME")
+fi
+jq "${JQ_ARGS[@]}" "$JQ_FILTER" "$META_SRC" > "$STAGE/meta.json"
 
 mkdir -p "$OUT_DIR"
-ZIP="$OUT_DIR/turnip-a722-${MESA_VER}-${SHA}.zip"
+ZIP="$OUT_DIR/${ZIP_BASE}.zip"
 rm -f "$ZIP"
 (cd "$STAGE" && zip -9 "$ZIP" meta.json "$LIBNAME")
 
