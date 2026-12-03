@@ -66,10 +66,17 @@ jobs:
           add-to-path: false
 
       - name: Clone Mesa
+        timeout-minutes: 15
         run: |
           git init mesa
-          git -C mesa remote add origin https://gitlab.freedesktop.org/mesa/mesa.git
-          git -C mesa fetch --depth 1 origin "$MESA_REF"
+          ok=0
+          for i in 1 2 3; do
+            for url in https://github.com/mesa3d/mesa.git https://gitlab.freedesktop.org/mesa/mesa.git; do
+              echo "Attempt $i: $url"
+              if timeout 180 git -C mesa fetch --depth 1 "$url" "$MESA_REF"; then ok=1; break 2; fi
+            done
+          done
+          [ "$ok" = 1 ] || { echo "ERROR: could not fetch $MESA_REF" >&2; exit 1; }
           git -C mesa checkout FETCH_HEAD
           echo "Mesa HEAD: $(git -C mesa rev-parse HEAD)"
           echo "MESA_SHA=$(git -C mesa rev-parse --short=11 HEAD)" >> "$GITHUB_ENV"
