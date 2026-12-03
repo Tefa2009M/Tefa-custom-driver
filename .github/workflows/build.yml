@@ -67,8 +67,10 @@ jobs:
 
       - name: Clone Mesa
         run: |
-          git clone https://gitlab.freedesktop.org/mesa/mesa.git mesa
-          git -C mesa checkout "$MESA_REF"
+          git init mesa
+          git -C mesa remote add origin https://gitlab.freedesktop.org/mesa/mesa.git
+          git -C mesa fetch --depth 1 origin "$MESA_REF"
+          git -C mesa checkout FETCH_HEAD
           echo "Mesa HEAD: $(git -C mesa rev-parse HEAD)"
           echo "MESA_SHA=$(git -C mesa rev-parse --short=11 HEAD)" >> "$GITHUB_ENV"
 
